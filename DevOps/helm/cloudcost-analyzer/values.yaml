@@ -29,7 +29,7 @@ backend:
       memory: 1Gi
 
 frontend:
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: 949926374609.dkr.ecr.ap-south-1.amazonaws.com/cloudcost-frontend
     tag: latest
