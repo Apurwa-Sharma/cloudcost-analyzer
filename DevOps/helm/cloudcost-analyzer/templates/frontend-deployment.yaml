@@ -5,8 +5,6 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "cloudcost-analyzer.labels" (dict "name" "frontend" "partOf" "cloudcost-analyzer") | nindent 4 }}
-  annotations:
-    gitops-test: "test-1"
 spec:
   replicas: {{ .Values.frontend.replicaCount }}
   selector:
