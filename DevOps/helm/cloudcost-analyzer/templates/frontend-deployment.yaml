@@ -14,8 +14,6 @@ spec:
     metadata:
       labels:
         {{- include "cloudcost-analyzer.labels" (dict "name" "frontend" "partOf" "cloudcost-analyzer") | nindent 8 }}
-      annotations:
-        gitops-auto-test: "enabled"
     spec:
       containers:
         - name: frontend
