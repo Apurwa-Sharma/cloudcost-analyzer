@@ -1,0 +1,72 @@
+aws:
+  region: ap-south-1
+
+gemini:
+  model: gemini-3.8-flash
+
+backend:
+  replicaCount: 1
+  image:
+    repository: 949926374609.dkr.ecr.ap-south-1.amazonaws.com/cloudcost-backend
+    tag: latest
+    pullPolicy: Always
+  containerPort: 8000
+  service:
+    type: ClusterIP
+    port: 8000
+  serviceAccount:
+    create: false
+    name: cloudcost-analyzer-backend
+  secrets:
+    postgres: cloudcost-postgres-secret
+    backend: cloudcost-backend-secret
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: 949926374609.dkr.ecr.ap-south-1.amazonaws.com/cloudcost-frontend
+    tag: latest
+    pullPolicy: Always
+  containerPort: 80
+  service:
+    type: ClusterIP
+    port: 80
+  configMap:
+    name: cloudcost-frontend-nginx
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+postgres:
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: "16"
+    pullPolicy: IfNotPresent
+  containerPort: 5432
+  service:
+    port: 5432
+  secretName: cloudcost-postgres-secret
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    storageClassName: gp3
+    size: 10Gi

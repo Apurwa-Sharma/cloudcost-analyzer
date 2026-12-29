@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudcost-analyzer
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Apurwa-Sharma/cloudcost-analyzer.git
+    targetRevision: main
+    path: DevOps/helm/cloudcost-analyzer
+    helm:
+      releaseName: cloudcost-analyzer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudcost
+  syncPolicy:
+    automated:
+      enabled: false
+      prune: false
+      selfHeal: false

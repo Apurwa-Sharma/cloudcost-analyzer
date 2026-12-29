@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cloudcost-analyzer.labels" (dict "name" "backend" "partOf" "cloudcost-analyzer") | nindent 4 }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "cloudcost-analyzer.selectorLabels" "backend" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cloudcost-analyzer.labels" (dict "name" "backend" "partOf" "cloudcost-analyzer") | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.backend.serviceAccount.name }}
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          command:
+            - python
+            - -c
+          args:
+            - |
+              import os
+              from urllib.parse import quote
+
+              user = quote(os.environ["POSTGRES_USER"], safe="")
+              password = quote(os.environ["POSTGRES_PASSWORD"], safe="")
+              database = quote(os.environ["POSTGRES_DB"], safe="")
+              os.environ["DATABASE_URL"] = (
+                  f"postgresql://{user}:{password}@"
+                  "postgres.cloudcost.svc.cluster.local:5432/"
+                  f"{database}"
+              )
+              os.execvp(
+                  "uvicorn",
+                  ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "{{ .Values.backend.containerPort }}"],
+              )
+          ports:
+            - name: http
+              containerPort: {{ .Values.backend.containerPort }}
+              protocol: TCP
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backend.secrets.postgres }}
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backend.secrets.postgres }}
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backend.secrets.postgres }}
+                  key: POSTGRES_DB
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backend.secrets.backend }}
+                  key: GEMINI_API_KEY
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.backend.secrets.backend }}
+                  key: JWT_SECRET
+            - name: GEMINI_MODEL
+              value: {{ .Values.gemini.model | quote }}
+            - name: AWS_REGION
+              value: {{ .Values.aws.region | quote }}
+            - name: AWS_DEFAULT_REGION
+              value: {{ .Values.aws.region | quote }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

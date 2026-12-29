@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cloudcost-analyzer.labels" (dict "name" "postgres") | nindent 4 }}
+spec:
+  clusterIP: None
+  ports:
+    - name: postgresql
+      port: {{ .Values.postgres.service.port }}
+      targetPort: {{ .Values.postgres.containerPort }}
+      protocol: TCP
+  selector:
+    {{- include "cloudcost-analyzer.selectorLabels" "postgres" | nindent 4 }}

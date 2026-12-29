@@ -4,6 +4,19 @@
 !.env.example
 *.env
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+.terraformrc
+terraform.rc
+crash.log
+crash.*.log
+
 # Python
 __pycache__/
 *.pyc
@@ -22,3 +35,6 @@ dist/
 
 # Logs
 *.log
+
+# Generated security scan reports
+backend/trivy-backend.json

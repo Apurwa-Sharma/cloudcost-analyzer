@@ -1,0 +1,19 @@
+clusterName: cloudcost-analyzer
+region: ap-south-1
+vpcId: vpc-080e202bb0c389003
+
+replicaCount: 2
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+serviceAccount:
+  create: false
+  name: aws-load-balancer-controller
+
+defaultLoadBalancerScheme: internal
