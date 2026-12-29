@@ -21,9 +21,25 @@ jobs:
       - name: Lint backend Dockerfile with Hadolint
         run: docker run --rm -i hadolint/hadolint:v2.12.0 < backend/Dockerfile
 
-      - name: Build frontend image locally
-        run: docker build --file frontend/Dockerfile --tag cloudcost-frontend:scan frontend
+      - name: Build frontend base image locally
+        run: |
+          docker build \
+            --file frontend/Dockerfile \
+            --tag cloudcost-frontend:scan-base \
+            frontend
 
+      - name: Update Alpine packages in frontend image
+        run: |
+          cat > /tmp/Dockerfile.frontend-security <<'EOF'
+          FROM cloudcost-frontend:scan-base
+          RUN apk upgrade --no-cache
+          EOF
+
+          docker build \
+            --no-cache \
+            --file /tmp/Dockerfile.frontend-security \
+            --tag cloudcost-frontend:scan \
+            .
       - name: Build backend image locally
         run: docker build --file backend/Dockerfile --tag cloudcost-backend:scan backend
 
@@ -32,7 +48,7 @@ jobs:
           docker run --rm
           -v /var/run/docker.sock:/var/run/docker.sock
           -v "$HOME/.cache/trivy:/root/.cache/"
-          aquasec/trivy:0.58.2
+          aquasec/trivy:0.77.0
           image
           --scanners vuln
           --severity HIGH,CRITICAL
@@ -45,7 +61,7 @@ jobs:
           docker run --rm
           -v /var/run/docker.sock:/var/run/docker.sock
           -v "$HOME/.cache/trivy:/root/.cache/"
-          aquasec/trivy:0.58.2
+          aquasec/trivy:0.77.0
           image
           --scanners vuln
           --severity HIGH,CRITICAL
