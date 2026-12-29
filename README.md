@@ -193,3 +193,4 @@ npm run dev
 - AWS scanning operations are read-only
 - Remediation commands are displayed for review and are not automatically executed
 - .env files are excluded from Git
+
