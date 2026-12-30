@@ -57,5 +57,5 @@ jobs:
     uses: ./.github/workflows/docker-push.yml
     
     permissions:
-      contents: read
+      contents: write
       id-token: write
