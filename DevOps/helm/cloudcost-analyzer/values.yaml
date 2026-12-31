@@ -8,7 +8,7 @@ backend:
   replicaCount: 1
   image:
     repository: 949926374609.dkr.ecr.ap-south-1.amazonaws.com/cloudcost-backend
-    tag: "e07928bae6cbb3ad95df73a80624e9454c7d7f8f"
+    tag: "882069743876612f368ca473a4926001fc3f55d4"
     pullPolicy: Always
   containerPort: 8000
   service:
@@ -32,7 +32,7 @@ frontend:
   replicaCount: 1
   image:
     repository: 949926374609.dkr.ecr.ap-south-1.amazonaws.com/cloudcost-frontend
-    tag: "e07928bae6cbb3ad95df73a80624e9454c7d7f8f"
+    tag: "882069743876612f368ca473a4926001fc3f55d4"
     pullPolicy: Always
   containerPort: 80
   service:
